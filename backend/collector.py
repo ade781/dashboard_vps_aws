@@ -286,7 +286,7 @@ def query_metrics(conn: sqlite3.Connection, rng: str) -> dict:
     return {
         "range": rng,
         "empty": False,
-        "host": "SIKAT (i-01ba2499eef3c8534)",
+        "host": os.environ.get("VPS_HOST_LABEL", "SIKAT (i-01ba2499eef3c8534)"),
         "kpis": {
             "oomKills": oom_delta,
             "cpuThrottleMin": steal_min,

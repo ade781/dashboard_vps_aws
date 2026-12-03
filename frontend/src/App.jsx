@@ -336,18 +336,28 @@ function getChartSpec(chartKey, limits) {
   if (!limits) return base;
 
   if (chartKey === "ram") {
-    const ramMb = Math.round((limits.ramGb || 1.86) * 1024);
+    const ramGb = limits.ramGb || 1.86;
+    const ramMb = Math.round(ramGb * 1024);
+    const is4Gb = ramGb > 2.2;
     return {
       ...base,
-      maxY: 2048,
-      yTicks: [
-        { val: 0, label: "0 B" },
-        { val: 512, label: "512 MB" },
-        { val: 1024, label: "1 GB" },
-        { val: 1536, label: "1,5 GB" },
-        { val: 2048, label: "2 GB" }
-      ],
-      limit: { val: ramMb, label: `Batas paket · ${formatIdNumber(limits.ramGb || 1.86, 1)} GB` }
+      maxY: is4Gb ? 4096 : 2048,
+      yTicks: is4Gb
+        ? [
+            { val: 0, label: "0 B" },
+            { val: 1024, label: "1 GB" },
+            { val: 2048, label: "2 GB" },
+            { val: 3072, label: "3 GB" },
+            { val: 4096, label: "4 GB" }
+          ]
+        : [
+            { val: 0, label: "0 B" },
+            { val: 512, label: "512 MB" },
+            { val: 1024, label: "1 GB" },
+            { val: 1536, label: "1,5 GB" },
+            { val: 2048, label: "2 GB" }
+          ],
+      limit: { val: ramMb, label: `Batas paket · ${formatIdNumber(ramGb, 1)} GB` }
     };
   }
 
@@ -369,16 +379,25 @@ function getChartSpec(chartKey, limits) {
 
   if (chartKey === "disk") {
     const diskGb = limits.diskGb || 38;
+    const isLarge = diskGb > 45;
     return {
       ...base,
-      maxY: 45,
-      yTicks: [
-        { val: 0, label: "0 B" },
-        { val: 10, label: "10 GB" },
-        { val: 20, label: "20 GB" },
-        { val: 30, label: "30 GB" },
-        { val: 40, label: "40 GB" }
-      ],
+      maxY: isLarge ? 90 : 45,
+      yTicks: isLarge
+        ? [
+            { val: 0, label: "0 B" },
+            { val: 20, label: "20 GB" },
+            { val: 40, label: "40 GB" },
+            { val: 60, label: "60 GB" },
+            { val: 80, label: "80 GB" }
+          ]
+        : [
+            { val: 0, label: "0 B" },
+            { val: 10, label: "10 GB" },
+            { val: 20, label: "20 GB" },
+            { val: 30, label: "30 GB" },
+            { val: 40, label: "40 GB" }
+          ],
       limit: { val: diskGb, label: `Batas paket · ${Math.round(diskGb)} GB` }
     };
   }
