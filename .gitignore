@@ -1,0 +1,10 @@
+node_modules/
+frontend/dist/
+__pycache__/
+*.pyc
+*.db
+*.sqlite
+*.ppk
+*.pem
+.env
+.DS_Store
