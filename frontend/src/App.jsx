@@ -552,6 +552,7 @@ export default function App() {
             );
           })}
         </div>
+        <span className="vps-brand">VPS ADE7ASLI</span>
       </header>
 
       <main className="dashboard-main">
