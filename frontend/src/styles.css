@@ -496,3 +496,150 @@ body {
     font-size: 12.5px;
   }
 }
+
+
+/* Cost Monitoring AI Container */
+.chart-card[data-chart="ai-cost"] {
+  grid-column: 1 / -1;
+}
+
+.cost-badge {
+  color: #4ade80;
+  font-weight: 600;
+}
+
+.cost-summary-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.cost-stat {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cost-stat-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.cost-stat-value {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.cost-input-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.cost-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.cost-field-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.cost-input {
+  width: 100%;
+  background-color: var(--bg-control);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  padding: 8px 10px;
+  transition: border-color 100ms ease, background-color 100ms ease;
+}
+
+.cost-input:focus {
+  outline: none;
+  border-color: var(--accent-blue);
+  background-color: var(--bg-active);
+}
+
+.cost-result-box {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+
+.cost-result-usd {
+  font-size: 18px;
+  font-weight: 700;
+  color: #4ade80;
+}
+
+.cost-result-sub {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 640px) {
+  .cost-summary-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .cost-stat {
+    padding: 8px;
+  }
+
+  .cost-stat-label {
+    font-size: 11px;
+  }
+
+  .cost-stat-value {
+    font-size: 13px;
+  }
+
+  .cost-input-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .cost-input-grid > label:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .cost-result-box {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 9px 12px;
+  }
+
+  .cost-result-usd {
+    font-size: 16px;
+    margin-left: auto;
+  }
+
+  .cost-result-sub {
+    width: 100%;
+  }
+}

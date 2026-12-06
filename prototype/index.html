@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitoring VPS & Biaya AI — Prototype</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="segmented-control" role="tablist" aria-label="Rentang waktu metrik">
+        <button type="button" class="seg-btn" role="tab" aria-selected="false" data-range="1h">1 jam</button>
+        <button type="button" class="seg-btn is-active" role="tab" aria-selected="true" data-range="24h">24 jam</button>
+        <button type="button" class="seg-btn" role="tab" aria-selected="false" data-range="7d">7 hari</button>
+        <button type="button" class="seg-btn" role="tab" aria-selected="false" data-range="30d">30 hari</button>
+      </div>
+      <span class="vps-brand">VPS ADE7ASLI</span>
+    </header>
+
+    <main class="dashboard-main">
+      <section class="kpi-grid" aria-label="Ringkasan Metrik">
+        <article class="kpi-card">
+          <p class="kpi-label">RAM Tersedia</p>
+          <p class="kpi-value" id="kpi-ram-avail">1,4 GB bebas</p>
+        </article>
+        <article class="kpi-card">
+          <p class="kpi-label">Uptime Server</p>
+          <p class="kpi-value" id="kpi-uptime">1 jam 16 mnt</p>
+        </article>
+        <article class="kpi-card">
+          <p class="kpi-label">Sisa Disk</p>
+          <p class="kpi-value" id="kpi-disk-avail">33 GB bebas</p>
+        </article>
+        <article class="kpi-card">
+          <p class="kpi-label">Jaringan masuk / keluar</p>
+          <p class="kpi-value" id="kpi-network">221 MB / 120 MB</p>
+        </article>
+      </section>
+
+      <section class="charts-grid" aria-label="Grafik Penggunaan Resource">
+        <!-- RAM Card -->
+        <article class="chart-card" data-chart="ram">
+          <div class="chart-header">
+            <h2 class="chart-title">RAM</h2>
+            <span class="chart-metric" id="metric-ram">448 MB · 44%</span>
+          </div>
+          <div class="chart-stage" id="stage-ram"></div>
+          <p class="chart-caption">RAM termasuk lapisan pengaman yang mengisolasi aplikasimu. Cache berkas yang bisa dilepas sistem tidak dihitung.</p>
+          <div class="chart-footer">
+            <button type="button" class="data-toggle" aria-expanded="false" aria-controls="table-wrap-ram" data-toggle="ram">
+              <span class="toggle-arrow" aria-hidden="true">▶</span>
+              <span class="toggle-text">Lihat data</span>
+            </button>
+            <div class="data-table-wrap" id="table-wrap-ram" hidden></div>
+          </div>
+        </article>
+
+        <!-- CPU Card -->
+        <article class="chart-card" data-chart="cpu">
+          <div class="chart-header">
+            <h2 class="chart-title">CPU</h2>
+            <span class="chart-metric" id="metric-cpu">0,021 vCPU</span>
+          </div>
+          <div class="chart-stage" id="stage-cpu"></div>
+          <p class="chart-caption">Strip tipis di tepi atas grafik menandai saat aplikasimu tertahan batas CPU.</p>
+          <div class="chart-footer">
+            <button type="button" class="data-toggle" aria-expanded="false" aria-controls="table-wrap-cpu" data-toggle="cpu">
+              <span class="toggle-arrow" aria-hidden="true">▶</span>
+              <span class="toggle-text">Lihat data</span>
+            </button>
+            <div class="data-table-wrap" id="table-wrap-cpu" hidden></div>
+          </div>
+        </article>
+
+        <!-- Disk Card -->
+        <article class="chart-card" data-chart="disk">
+          <div class="chart-header">
+            <h2 class="chart-title">Disk</h2>
+            <span class="chart-metric" id="metric-disk">6 GB</span>
+          </div>
+          <div class="chart-stage" id="stage-disk"></div>
+          <div class="chart-footer">
+            <button type="button" class="data-toggle" aria-expanded="false" aria-controls="table-wrap-disk" data-toggle="disk">
+              <span class="toggle-arrow" aria-hidden="true">▶</span>
+              <span class="toggle-text">Lihat data</span>
+            </button>
+            <div class="data-table-wrap" id="table-wrap-disk" hidden></div>
+          </div>
+        </article>
+
+        <!-- Jaringan Card -->
+        <article class="chart-card" data-chart="network">
+          <div class="chart-header chart-header--stacked">
+            <div class="chart-header-top">
+              <h2 class="chart-title">Jaringan</h2>
+              <span class="chart-metric" id="metric-network"></span>
+            </div>
+            <div class="chart-legend" aria-label="Legenda Jaringan">
+              <span class="legend-item">
+                <span class="legend-swatch legend-swatch--in" aria-hidden="true"></span>
+                <span>Masuk</span>
+              </span>
+              <span class="legend-item">
+                <span class="legend-swatch legend-swatch--out" aria-hidden="true"></span>
+                <span>Keluar</span>
+              </span>
+            </div>
+          </div>
+          <div class="chart-stage" id="stage-network"></div>
+          <div class="chart-footer">
+            <button type="button" class="data-toggle" aria-expanded="false" aria-controls="table-wrap-network" data-toggle="network">
+              <span class="toggle-arrow" aria-hidden="true">▶</span>
+              <span class="toggle-text">Lihat data</span>
+            </button>
+            <div class="data-table-wrap" id="table-wrap-network" hidden></div>
+          </div>
+        </article>
+
+        <!-- Container 5: Monitoring Biaya & Kalkulator Token (USD) -->
+        <article class="chart-card" data-chart="ai-cost">
+          <div class="chart-header">
+            <h2 class="chart-title">Monitoring Biaya AI (USD)</h2>
+            <span class="chart-metric cost-badge" id="metric-ai-cost">$0.0260 USD</span>
+          </div>
+
+          <div class="cost-summary-row">
+            <div class="cost-stat">
+              <span class="cost-stat-label">Total Input</span>
+              <strong class="cost-stat-value" id="cost-total-input">40.615 tok</strong>
+            </div>
+            <div class="cost-stat">
+              <span class="cost-stat-label">Total Output</span>
+              <strong class="cost-stat-value" id="cost-total-output">3.470 tok</strong>
+            </div>
+            <div class="cost-stat">
+              <span class="cost-stat-label">Total Request</span>
+              <strong class="cost-stat-value" id="cost-total-req">45 req</strong>
+            </div>
+          </div>
+
+          <form class="cost-input-grid" id="cost-calc-form" onsubmit="return false;">
+            <label class="cost-field">
+              <span class="cost-field-label">Model AWS Mantle</span>
+              <select class="cost-input" id="calc-model">
+                <option value="0.62,3.09" selected>moonshotai.kimi-k2.5 ($0.62 / $3.09)</option>
+                <option value="0.58,2.30">qwen.qwen3-235b-a22b-2507 ($0.58 / $2.30)</option>
+                <option value="0.50,1.50">mistral.mistral-large-3 ($0.50 / $1.50)</option>
+              </select>
+            </label>
+            <label class="cost-field">
+              <span class="cost-field-label">Input Tokens</span>
+              <input class="cost-input" id="calc-input-tokens" type="number" min="0" step="100" value="34364" />
+            </label>
+            <label class="cost-field">
+              <span class="cost-field-label">Output Tokens</span>
+              <input class="cost-input" id="calc-output-tokens" type="number" min="0" step="50" value="1522" />
+            </label>
+            <div class="cost-result-box">
+              <span class="cost-field-label">Estimasi Total (USD)</span>
+              <strong class="cost-result-usd" id="calc-total-usd">$0.0260 USD</strong>
+              <span class="cost-result-sub" id="calc-breakdown-usd">In: $0.0213 · Out: $0.0047</span>
+            </div>
+          </form>
+
+          <p class="chart-caption">Tarif resmi Sydney (ap-southeast-2) tier standard per 1 juta token. Ubah angka token untuk simulasi total biaya dalam USD.</p>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js" defer></script>
+  <script>
+    (function () {
+      const modelEl = document.getElementById('calc-model');
+      const inEl = document.getElementById('calc-input-tokens');
+      const outEl = document.getElementById('calc-output-tokens');
+      const totalEl = document.getElementById('calc-total-usd');
+      const subEl = document.getElementById('calc-breakdown-usd');
+      const badgeEl = document.getElementById('metric-ai-cost');
+      if (!modelEl || !inEl || !outEl || !totalEl || !subEl) return;
+
+      function recalc() {
+        const [inRate, outRate] = (modelEl.value || '0.62,3.09').split(',').map(Number);
+        const inTok = Math.max(0, Number(inEl.value) || 0);
+        const outTok = Math.max(0, Number(outEl.value) || 0);
+        const inCost = (inTok / 1_000_000) * inRate;
+        const outCost = (outTok / 1_000_000) * outRate;
+        const total = inCost + outCost;
+        const totalText = '$' + total.toFixed(4) + ' USD';
+        totalEl.textContent = totalText;
+        subEl.textContent = 'In: $' + inCost.toFixed(4) + ' · Out: $' + outCost.toFixed(4);
+        if (badgeEl) badgeEl.textContent = totalText;
+      }
+
+      modelEl.addEventListener('change', recalc);
+      inEl.addEventListener('input', recalc);
+      outEl.addEventListener('input', recalc);
+      recalc();
+    })();
+  </script>
+</body>
+</html>

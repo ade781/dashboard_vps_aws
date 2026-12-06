@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import MetricChart from "./components/MetricChart.jsx";
+import AiCostCard from "./components/AiCostCard.jsx";
 
 const RANGES = [
   { key: "1h", label: "1 jam" },
@@ -640,6 +641,7 @@ export default function App() {
               </article>
             );
           })}
+          <AiCostCard />
         </section>
       </main>
     </div>
