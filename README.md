@@ -23,7 +23,7 @@ dashboard_vps_aws/
    ```powershell
    npm run build --prefix "dashboard_vps_aws\frontend"
    ```
-2. Upload folder `dist/` ke VPS:
+2. Upload folder `dist/` untuk VPS:
    ```powershell
    & "C:\Program Files\PuTTY\pscp.exe" -batch -r -i ".\ade781 (1).ppk" "dashboard_vps_aws\frontend\dist\*" ubuntu@32.237.79.191:/var/www/vps-monitor/
    ```
