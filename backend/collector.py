@@ -226,6 +226,67 @@ def downsample(rows: list[tuple], max_points: int = 120) -> list[tuple]:
     return buckets
 
 
+AI_USAGE_LOG = os.environ.get("AI_USAGE_LOG", "/opt/apps/stpulse/data/ai-usage.jsonl")
+MODEL_RATES_PER_M = {
+    "moonshotai.kimi-k2.5": (0.62, 3.09),
+    "qwen.qwen3-235b-a22b-2507": (0.58, 2.30),
+    "mistral.mistral-large-3-675b-instruct": (0.50, 1.50),
+}
+
+
+def read_ai_usage(since_ts: int) -> dict:
+    total_in = 0
+    total_out = 0
+    total_req = 0
+    total_cost = 0.0
+    by_model: dict[str, dict] = {}
+
+    if os.path.exists(AI_USAGE_LOG):
+        try:
+            with open(AI_USAGE_LOG, "r", encoding="utf-8") as fh:
+                for line in fh:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        item = json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+                    ts = int(item.get("ts") or 0)
+                    if ts < since_ts:
+                        continue
+                    model = str(item.get("model") or "unknown")
+                    in_tok = max(0, int(item.get("inputTokens") or 0))
+                    out_tok = max(0, int(item.get("outputTokens") or 0))
+                    in_rate, out_rate = MODEL_RATES_PER_M.get(model, (0.62, 3.09))
+                    cost = (in_tok / 1_000_000.0) * in_rate + (out_tok / 1_000_000.0) * out_rate
+
+                    total_in += in_tok
+                    total_out += out_tok
+                    total_req += 1
+                    total_cost += cost
+
+                    bucket = by_model.setdefault(
+                        model,
+                        {"model": model, "inputTokens": 0, "outputTokens": 0, "requests": 0, "costUsd": 0.0},
+                    )
+                    bucket["inputTokens"] += in_tok
+                    bucket["outputTokens"] += out_tok
+                    bucket["requests"] += 1
+                    bucket["costUsd"] = round(bucket["costUsd"] + cost, 6)
+        except OSError:
+            pass
+
+    return {
+        "source": "vps-stpulse",
+        "totalInputTokens": total_in,
+        "totalOutputTokens": total_out,
+        "totalRequests": total_req,
+        "totalCostUsd": round(total_cost, 6),
+        "byModel": sorted(by_model.values(), key=lambda x: x["costUsd"], reverse=True),
+    }
+
+
 def query_metrics(conn: sqlite3.Connection, rng: str) -> dict:
     range_map = {
         "1h": 3600,
@@ -311,6 +372,7 @@ def query_metrics(conn: sqlite3.Connection, rng: str) -> dict:
             "cpuVcpu": latest[4],
             "diskGb": round(latest[7], 0),
         },
+        "aiUsage": read_ai_usage(since),
         "series": series,
     }
 

@@ -641,7 +641,7 @@ export default function App() {
               </article>
             );
           })}
-          <AiCostCard />
+          <AiCostCard aiUsage={dataset.aiUsage} />
         </section>
       </main>
     </div>

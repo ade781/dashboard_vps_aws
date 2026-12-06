@@ -3,13 +3,24 @@ import { useMemo, useState } from "react";
 const MANTLE_MODELS = [
   { id: "moonshotai.kimi-k2.5", label: "moonshotai.kimi-k2.5 ($0.62 / $3.09)", inRate: 0.62, outRate: 3.09 },
   { id: "qwen.qwen3-235b-a22b-2507", label: "qwen.qwen3-235b-a22b-2507 ($0.58 / $2.30)", inRate: 0.58, outRate: 2.3 },
-  { id: "mistral.mistral-large-3-675b", label: "mistral.mistral-large-3 ($0.50 / $1.50)", inRate: 0.5, outRate: 1.5 }
+  { id: "mistral.mistral-large-3-675b-instruct", label: "mistral.mistral-large-3 ($0.50 / $1.50)", inRate: 0.5, outRate: 1.5 }
 ];
 
-export default function AiCostCard() {
+function formatInt(n) {
+  return new Intl.NumberFormat("id-ID").format(Math.max(0, Math.round(Number(n) || 0)));
+}
+
+export default function AiCostCard({ aiUsage }) {
   const [modelId, setModelId] = useState(MANTLE_MODELS[0].id);
   const [inputTokens, setInputTokens] = useState("34364");
   const [outputTokens, setOutputTokens] = useState("1522");
+
+  const live = aiUsage || {
+    totalInputTokens: 0,
+    totalOutputTokens: 0,
+    totalRequests: 0,
+    totalCostUsd: 0
+  };
 
   const calc = useMemo(() => {
     const model = MANTLE_MODELS.find((m) => m.id === modelId) || MANTLE_MODELS[0];
@@ -25,25 +36,27 @@ export default function AiCostCard() {
     };
   }, [modelId, inputTokens, outputTokens]);
 
+  const liveUsdText = `$${Number(live.totalCostUsd || 0).toFixed(4)} USD`;
+
   return (
     <article className="chart-card" data-chart="ai-cost">
       <div className="chart-header">
         <h2 className="chart-title">Monitoring Biaya AI (USD)</h2>
-        <span className="chart-metric cost-badge">{calc.totalText}</span>
+        <span className="chart-metric cost-badge">{liveUsdText}</span>
       </div>
 
       <div className="cost-summary-row">
         <div className="cost-stat">
           <span className="cost-stat-label">Total Input</span>
-          <strong className="cost-stat-value">40.615 tok</strong>
+          <strong className="cost-stat-value">{formatInt(live.totalInputTokens)} tok</strong>
         </div>
         <div className="cost-stat">
           <span className="cost-stat-label">Total Output</span>
-          <strong className="cost-stat-value">3.470 tok</strong>
+          <strong className="cost-stat-value">{formatInt(live.totalOutputTokens)} tok</strong>
         </div>
         <div className="cost-stat">
           <span className="cost-stat-label">Total Request</span>
-          <strong className="cost-stat-value">45 req</strong>
+          <strong className="cost-stat-value">{formatInt(live.totalRequests)} req</strong>
         </div>
       </div>
 
@@ -88,7 +101,7 @@ export default function AiCostCard() {
         </label>
 
         <div className="cost-result-box">
-          <span className="cost-field-label">Estimasi Total (USD)</span>
+          <span className="cost-field-label">Simulasi Total (USD)</span>
           <strong className="cost-result-usd">{calc.totalText}</strong>
           <span className="cost-result-sub">
             In: {calc.inCost} · Out: {calc.outCost}
@@ -97,7 +110,7 @@ export default function AiCostCard() {
       </form>
 
       <p className="chart-caption">
-        Tarif resmi Sydney (ap-southeast-2) tier standard per 1 juta token. Ubah angka token untuk simulasi total biaya dalam USD.
+        Data live dari VPS (stpulse) sesuai rentang waktu aktif. Kalkulator di bawahnya memakai tarif resmi Sydney (ap-southeast-2) tier standard.
       </p>
     </article>
   );
